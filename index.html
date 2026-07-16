@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake & Ladder</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loader">
+      <div class="loader-dice">🎲</div>
+      <div class="loader-bar"><div class="loader-progress"></div></div>
+      <p class="loader-text">Loading Snake & Ladder...</p>
+    </div>
+  </div>
+
+  <!-- Mode Selection Screen -->
+  <div id="mode-screen" class="screen hidden">
+    <div class="mode-container glass-card">
+      <h1 class="game-title">🐍 Snake & Ladder 🪜</h1>
+      <p class="game-subtitle">Roll the dice, climb ladders, avoid snakes!</p>
+
+      <div class="mode-grid">
+        <button class="mode-btn" data-mode="single">
+          <span class="mode-icon">👤</span>
+          <span class="mode-label">Single Player</span>
+          <span class="mode-desc">Play solo to reach 100</span>
+        </button>
+        <button class="mode-btn" data-mode="two">
+          <span class="mode-icon">👥</span>
+          <span class="mode-label">Two Players</span>
+          <span class="mode-desc">Local multiplayer fun</span>
+        </button>
+        <button class="mode-btn" data-mode="ai">
+          <span class="mode-icon">🤖</span>
+          <span class="mode-label">vs Computer</span>
+          <span class="mode-desc">Challenge the AI</span>
+        </button>
+      </div>
+
+      <div class="mode-actions">
+        <button id="btn-instructions" class="btn btn-secondary">📖 How to Play</button>
+        <button id="btn-theme-mode" class="btn btn-icon" title="Toggle theme">🌙</button>
+      </div>
+
+      <div class="scoreboard-preview glass-card-inner">
+        <h3>🏆 Scoreboard</h3>
+        <div class="score-row"><span>Player 1</span><span id="score-p1">0</span></div>
+        <div class="score-row"><span>Player 2 / AI</span><span id="score-p2">0</span></div>
+        <button id="btn-reset-scores-mode" class="btn btn-small">Reset Scores</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen hidden">
+    <header class="game-header glass-card">
+      <div class="header-left">
+        <button id="btn-back" class="btn btn-icon" title="Back to menu">←</button>
+        <h2>Snake & Ladder</h2>
+      </div>
+      <div class="header-center">
+        <div id="timer" class="timer">⏱️ 00:00</div>
+        <div id="turn-indicator" class="turn-indicator">Player 1's Turn</div>
+      </div>
+      <div class="header-right">
+        <button id="btn-pause" class="btn btn-icon" title="Pause">⏸️</button>
+        <button id="btn-theme-game" class="btn btn-icon" title="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Left Panel -->
+      <aside class="panel panel-left glass-card">
+        <div class="panel-section">
+          <h3>🎮 Controls</h3>
+          <button id="btn-roll" class="btn btn-primary btn-large">🎲 Roll Dice</button>
+          <div class="control-row">
+            <button id="btn-restart" class="btn btn-secondary">🔄 Restart</button>
+            <button id="btn-new-game" class="btn btn-secondary">🆕 New Game</button>
+          </div>
+          <button id="btn-reset-scores" class="btn btn-small">Reset Scores</button>
+        </div>
+
+        <div class="panel-section">
+          <h3>📊 Game Info</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Current Player</span>
+              <span id="current-player" class="info-value">Player 1</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Dice Value</span>
+              <span id="dice-value" class="info-value">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Player 1</span>
+              <span id="pos-p1" class="info-value pos-p1">0</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label" id="p2-label">Player 2</span>
+              <span id="pos-p2" class="info-value pos-p2">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>🏆 Scoreboard</h3>
+          <div class="score-row"><span>Player 1 Wins</span><span id="game-score-p1">0</span></div>
+          <div class="score-row"><span id="score-p2-label">Player 2 Wins</span><span id="game-score-p2">0</span></div>
+        </div>
+      </aside>
+
+      <!-- Board -->
+      <section class="board-section">
+        <div id="board" class="board"></div>
+        <div id="dice-container" class="dice-container glass-card">
+          <div id="dice" class="dice">
+            <div class="dice-face">?</div>
+          </div>
+          <p class="dice-label">Click Roll Dice</p>
+        </div>
+      </section>
+
+      <!-- Right Panel -->
+      <aside class="panel panel-right glass-card">
+        <div class="panel-section">
+          <h3>📜 Move History</h3>
+          <ul id="move-history" class="move-history"></ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Instructions Modal -->
+  <div id="instructions-modal" class="modal hidden">
+    <div class="modal-content glass-card">
+      <button class="modal-close" id="close-instructions">&times;</button>
+      <h2>📖 How to Play</h2>
+      <ul class="instructions-list">
+        <li>Roll the dice and move your token forward by the number shown.</li>
+        <li>Land on a <strong>ladder 🪜</strong> to climb up to a higher cell.</li>
+        <li>Land on a <strong>snake 🐍</strong> to slide down to a lower cell.</li>
+        <li>The first player to reach <strong>exactly cell 100</strong> wins!</li>
+        <li>If your dice roll would take you past 100, you stay where you are.</li>
+        <li>Choose Single Player, Two Players, or play against the Computer AI.</li>
+      </ul>
+      <button id="btn-close-instructions" class="btn btn-primary">Got it!</button>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="modal hidden">
+    <div class="modal-content glass-card">
+      <h2>⏸️ Game Paused</h2>
+      <p>Take a break! Resume when you're ready.</p>
+      <button id="btn-resume" class="btn btn-primary">▶️ Resume</button>
+      <button id="btn-quit" class="btn btn-secondary">🏠 Quit to Menu</button>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winner-modal" class="modal hidden">
+    <div class="modal-content glass-card winner-content">
+      <div class="winner-crown">👑</div>
+      <h2 id="winner-text">Player 1 Wins!</h2>
+      <p id="winner-subtext">Congratulations!</p>
+      <div class="winner-actions">
+        <button id="btn-play-again" class="btn btn-primary">🔄 Play Again</button>
+        <button id="btn-winner-menu" class="btn btn-secondary">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>

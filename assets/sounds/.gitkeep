@@ -1,0 +1,3 @@
+# Optional sound files can be placed here.
+# The game uses Web Audio API for synthesized sounds by default.
+# To use custom audio, update SoundManager in script.js.
